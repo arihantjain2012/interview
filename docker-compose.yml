@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Versha@90
+      POSTGRES_DB: interview_ai
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./server/src/config/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    ports:
+      - "5433:5432"
+
+  server:
+    build: ./server
+    env_file: ./server/.env
+    environment:
+      DB_HOST: postgres
+      AI_SERVICE_URL: http://ai:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+      - ai
+
+  ai:
+    build: ./ai-service
+    env_file: ./ai-service/.env
+    ports:
+      - "8000:8000"
+
+  client:
+    build: ./client
+    ports:
+      - "5173:80"
+    depends_on:
+      - server
+
+volumes:
+  pgdata:
